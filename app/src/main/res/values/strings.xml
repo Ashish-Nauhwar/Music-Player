@@ -3,4 +3,6 @@
     <string name="shuffle_btn">Shuffle</string>
     <string name="favourites_btn">favourites</string>
     <string name="playlist">Playlists</string>
+    <string name="total_songs">Total Songs</string>
+    <string name="world_of_music">World Of Music</string>
 </resources>
