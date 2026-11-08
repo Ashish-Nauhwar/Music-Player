@@ -1,7 +1,7 @@
 package com.example.music_app
 
+import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.music_app.databinding.ActivityMainBinding
 
@@ -17,9 +17,19 @@ class MainActivity : AppCompatActivity() {
 
 
         binding.shuffleBtn.setOnClickListener {
-            android.util.Log.d("MusicApp", "The shuffle button was successfully clicked!")
-            Toast.makeText(this@MainActivity, "Button Clicked" , Toast.LENGTH_SHORT).show()
+            val intent = Intent(this@MainActivity, PlayerActivity::class.java)
+            startActivity(intent)
         }
+
+        binding.favouriteBtn.setOnClickListener {
+            startActivity(Intent(this@MainActivity, FavouriteActivity::class.java))
+        }
+
+        binding.playlistBtn.setOnClickListener {
+            val intent = Intent(this@MainActivity, PlaylistActivity::class.java)
+            startActivity(intent)
+        }
+
 
     }
 }
