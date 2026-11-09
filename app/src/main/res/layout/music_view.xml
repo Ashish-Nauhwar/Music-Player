@@ -24,6 +24,8 @@
         android:layout_toStartOf="@id/songDuration"
         android:textColor="@color/black"
         android:layout_marginStart="5dp"
+        android:gravity="center_vertical"
+        android:singleLine="true"
         />
 
     <TextView
@@ -36,6 +38,8 @@
         android:textColor="@color/black"
         android:layout_marginStart="5dp"
         android:layout_marginTop="30dp"
+        android:gravity="center_vertical"
+        android:singleLine="true"
         />
 
     <TextView
