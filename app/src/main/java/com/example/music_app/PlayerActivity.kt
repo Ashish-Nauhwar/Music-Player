@@ -11,7 +11,7 @@ class PlayerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setTheme(R.style.Theme_MusicApp)
+        setTheme(R.style.coolPink)
         binding = ActivityPlayerBinding.inflate((layoutInflater))
         setContentView(binding.root)
 
