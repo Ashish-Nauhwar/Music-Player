@@ -11,7 +11,7 @@
     <attr name="dialogTextColor" format="color"/>
     <attr name="dialogBtnBackground" format="color"/>
 
-    //Theme for Activities
+    <!-- Theme for Activities -->
     <style name="coolPink" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="colorPrimary">@color/purple_500</item>
         <item name="colorPrimaryVariant">@color/black</item>
@@ -22,8 +22,8 @@
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 
-    //Theme for Navigation Drawer
-    <style name="coolPinkNav" parent="Theme.MaterialComponents.Light">
+    <!-- Theme for Navigation Drawer -->
+    <style name="coolPinkNav" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="colorPrimary">@color/white</item>
         <item name="colorPrimaryVariant">@color/black</item>
         <item name="colorOnPrimary">@color/black</item>
