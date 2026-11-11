@@ -31,6 +31,14 @@ class PlayerActivity : AppCompatActivity() {
             else playMusic()
 
         }
+        binding.previousBtnPA.setOnClickListener {
+            preNextSong(false)
+
+        }
+        binding.nextBtnPA.setOnClickListener {
+            preNextSong(true)
+
+        }
 
     }
     private fun setLayout(){
@@ -79,5 +87,38 @@ class PlayerActivity : AppCompatActivity() {
         isPlaying =false
         mediaPlayer!!.pause()
 
+    }
+
+    private fun preNextSong(increment: Boolean) {
+        if(increment){
+            setSongPostion(true)
+            ++songPosition
+            setLayout()
+            createMediaPlayer()
+
+        } else{
+            setSongPostion(false)
+            --songPosition
+            setLayout()
+            createMediaPlayer()
+        }
+    }
+
+    private fun setSongPostion(increment: Boolean){
+        if(increment){
+            if(musicListPA.size -1 == songPosition){
+                songPosition = 0
+            }else{
+                ++songPosition
+            }
+
+        }else{
+            if(songPosition == 0){
+                songPosition = musicListPA.size - 1
+            }else{
+                --songPosition
+            }
+
+        }
     }
 }

@@ -81,6 +81,7 @@
         android:layout_weight="1">
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/previousBtnPA"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:src="@drawable/previous_icon"
@@ -98,6 +99,7 @@
             app:tint="@color/white"/>
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/nextBtnPA"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:src="@drawable/next_icon"
