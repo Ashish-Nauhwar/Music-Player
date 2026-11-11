@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
@@ -134,21 +135,25 @@ class MainActivity : AppCompatActivity() {
             MediaStore.Audio.Media.ARTIST,
             MediaStore.Audio.Media.DURATION ,
             MediaStore.Audio.Media.DATE_ADDED,
-            MediaStore.Audio.Media.DATA)
+            MediaStore.Audio.Media.DATA,
+            MediaStore.Audio.Media.ALBUM_ID)
         val cursor = this.contentResolver
                      .query(
                       MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, projection, selection, null,
-                      MediaStore.Audio.Media.DATE_ADDED + "DESC", null
+                      MediaStore.Audio.Media.DATE_ADDED + " DESC", null
                       )
         if(cursor != null){
-            if(cursor.moveToFirst())
-                do{
+            if(cursor.moveToFirst()) {
+                do {
                     val titleC = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE))
                     val idC = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID))
                     val albumC = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM))
                     val artistC = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST))
                     val pathC = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA))
                     val durationC = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION))
+                    val albumIdc = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)).toString()
+                    val uri = Uri.parse("content://media/external/audio/albumart")
+                    val artUriC = Uri.withAppendedPath(uri, albumIdc).toString()
 
                     val music = Music(
                         id = idC,
@@ -156,7 +161,8 @@ class MainActivity : AppCompatActivity() {
                         album = albumC,
                         artist = artistC,
                         path = pathC,
-                        duration = durationC
+                        duration = durationC,
+                        artUri = artUriC
                     )
 
                     val file = File(music.path)
@@ -164,7 +170,8 @@ class MainActivity : AppCompatActivity() {
                         tempList.add(music)
 
                 } while (cursor.moveToNext())
-                cursor.close()
+            }
+            cursor.close()
         }
         return tempList
     }
