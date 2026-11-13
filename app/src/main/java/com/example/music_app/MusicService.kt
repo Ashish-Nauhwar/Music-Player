@@ -28,7 +28,7 @@ class MusicService: Service() {
     }
 
     @SuppressLint("ForegroundServiceType")
-    fun showNotification(){
+    fun showNotification(playPauseBtn: Int){
 
         val prevIntent = Intent(baseContext , NotificationReceiver::class.java).setAction(
             ApplicationClass.PREVIOUS)
@@ -62,7 +62,7 @@ class MusicService: Service() {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOnlyAlertOnce(true)
             .addAction(R.drawable.previous_icon, "Previous", prevPendingIntent)
-            .addAction(R.drawable.play_icon, "Play", playPendingIntent)
+            .addAction(playPauseBtn, "Play", playPendingIntent)
             .addAction(R.drawable.next_icon, "Next", nextPendingIntent)
             .addAction(R.drawable.navexit_icon, "Exit", exitPendingIntent)
             .build()
