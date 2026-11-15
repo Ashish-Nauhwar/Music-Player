@@ -7,18 +7,21 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.media.MediaPlayer
 import android.os.Binder
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.support.v4.media.session.MediaSessionCompat
 import androidx.core.app.NotificationCompat
-import com.example.music_app.PlayerActivity.Companion.binding
 import com.example.music_app.PlayerActivity.Companion.musicListPA
 import com.example.music_app.PlayerActivity.Companion.musicService
 import com.example.music_app.PlayerActivity.Companion.songPosition
+import kotlinx.coroutines.Runnable
 
 class MusicService: Service() {
     private var myBinder = MyBinder()
     var mediaPlayer: MediaPlayer? = null
     private lateinit var mediaSession : MediaSessionCompat
+    private lateinit var runnable: Runnable
 
     override fun onBind(intent: Intent?): IBinder? {
         mediaSession = MediaSessionCompat(baseContext , "My Music")
@@ -54,7 +57,7 @@ class MusicService: Service() {
         val exitPendingIntent = PendingIntent.getBroadcast(baseContext, 0 , exitIntent,
             PendingIntent.FLAG_UPDATE_CURRENT)
 
-        val imgArt = getImgArt(PlayerActivity.musicListPA[PlayerActivity.songPosition].path)
+        val imgArt = getImgArt(musicListPA[songPosition].path)
         val image = if(imgArt != null){
             BitmapFactory.decodeByteArray(imgArt , 0 , imgArt.size)
         }else{
@@ -63,8 +66,8 @@ class MusicService: Service() {
 
 
         val notification = NotificationCompat.Builder(baseContext, ApplicationClass.CHANNEL_ID)
-            .setContentTitle(PlayerActivity.musicListPA[PlayerActivity.songPosition].title)
-            .setContentText(PlayerActivity.musicListPA[PlayerActivity.songPosition].title)
+            .setContentTitle(musicListPA[songPosition].title)
+            .setContentText(musicListPA[songPosition].title)
             .setSmallIcon(R.drawable.playlist_icon)
             .setLargeIcon(image)
             .setStyle(androidx.media.app.NotificationCompat.MediaStyle().setMediaSession(mediaSession.sessionToken))
@@ -81,18 +84,31 @@ class MusicService: Service() {
     }
 
 
-     fun createMediaPlayer(){
+      fun createMediaPlayer(){
         try {
             if(musicService!!.mediaPlayer == null) musicService!!.mediaPlayer = MediaPlayer()
             musicService!!.mediaPlayer!!.reset()
             musicService!!.mediaPlayer!!.setDataSource(musicListPA[songPosition].path)
             musicService!!.mediaPlayer!!.prepare()
 
-            binding.playPauseBtnPA.setImageResource(R.drawable.pause_icon)
+            PlayerActivity.binding.playPauseBtnPA.setImageResource(R.drawable.pause_icon)
             musicService!!.showNotification(R.drawable.pause_icon)
+            PlayerActivity.binding.tvSeekBarStart.text = formatDuration(mediaPlayer!!.currentPosition.toLong())
+            PlayerActivity.binding.tvSeekBarEnd.text = formatDuration(mediaPlayer!!.duration.toLong())
+            PlayerActivity.binding.seekBarPA.progress = 0
+            PlayerActivity.binding.seekBarPA.max = mediaPlayer!!.duration
 
-        }catch (e: Exception){
+        }catch (_: Exception){
             return
         }
+    }
+
+    fun seekBarSetup(){
+         runnable = Runnable {
+             PlayerActivity.binding.tvSeekBarStart.text = formatDuration(mediaPlayer!!.currentPosition.toLong())
+             PlayerActivity.binding.seekBarPA.progress = mediaPlayer!!.currentPosition
+             Handler(Looper.getMainLooper()).postDelayed(runnable, 200)
+         }
+        Handler(Looper.getMainLooper()).postDelayed(runnable, 0)
     }
 }

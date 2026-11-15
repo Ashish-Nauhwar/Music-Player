@@ -29,20 +29,21 @@ fun getImgArt(path: String): ByteArray? {
 }
 
 fun setSongPostion(increment: Boolean){
-    if(increment){
-        if(musicListPA.size -1 == songPosition){
-            songPosition = 0
-        }else{
-            ++songPosition
-        }
+    if(!PlayerActivity.repeat){
+        if(increment){
+            if(musicListPA.size -1 == songPosition){
+                songPosition = 0
+            }else{
+                ++songPosition
+            }
 
-    }else{
-        if(songPosition == 0){
-            songPosition = musicListPA.size - 1
         }else{
-            --songPosition
+            if(songPosition == 0){
+                songPosition = musicListPA.size - 1
+            }else{
+                --songPosition
+            }
         }
-
     }
 }
 
