@@ -10,6 +10,10 @@ import android.os.Binder
 import android.os.IBinder
 import android.support.v4.media.session.MediaSessionCompat
 import androidx.core.app.NotificationCompat
+import com.example.music_app.PlayerActivity.Companion.binding
+import com.example.music_app.PlayerActivity.Companion.musicListPA
+import com.example.music_app.PlayerActivity.Companion.musicService
+import com.example.music_app.PlayerActivity.Companion.songPosition
 
 class MusicService: Service() {
     private var myBinder = MyBinder()
@@ -50,13 +54,19 @@ class MusicService: Service() {
         val exitPendingIntent = PendingIntent.getBroadcast(baseContext, 0 , exitIntent,
             PendingIntent.FLAG_UPDATE_CURRENT)
 
+        val imgArt = getImgArt(PlayerActivity.musicListPA[PlayerActivity.songPosition].path)
+        val image = if(imgArt != null){
+            BitmapFactory.decodeByteArray(imgArt , 0 , imgArt.size)
+        }else{
+            BitmapFactory.decodeResource(resources, R.drawable.splash_screen)
+        }
 
 
         val notification = NotificationCompat.Builder(baseContext, ApplicationClass.CHANNEL_ID)
             .setContentTitle(PlayerActivity.musicListPA[PlayerActivity.songPosition].title)
             .setContentText(PlayerActivity.musicListPA[PlayerActivity.songPosition].title)
             .setSmallIcon(R.drawable.playlist_icon)
-            .setLargeIcon(BitmapFactory.decodeResource(resources, R.drawable.splash_screen))
+            .setLargeIcon(image)
             .setStyle(androidx.media.app.NotificationCompat.MediaStyle().setMediaSession(mediaSession.sessionToken))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -68,5 +78,21 @@ class MusicService: Service() {
             .build()
 
        startForeground( 13 , notification)
+    }
+
+
+     fun createMediaPlayer(){
+        try {
+            if(musicService!!.mediaPlayer == null) musicService!!.mediaPlayer = MediaPlayer()
+            musicService!!.mediaPlayer!!.reset()
+            musicService!!.mediaPlayer!!.setDataSource(musicListPA[songPosition].path)
+            musicService!!.mediaPlayer!!.prepare()
+
+            binding.playPauseBtnPA.setImageResource(R.drawable.pause_icon)
+            musicService!!.showNotification(R.drawable.pause_icon)
+
+        }catch (e: Exception){
+            return
+        }
     }
 }

@@ -62,20 +62,7 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection{
         binding.songNamePA.text = musicListPA[songPosition].title
 
     }
-    private fun createMediaPlayer(){
-        try {
-            if(musicService!!.mediaPlayer == null) musicService!!.mediaPlayer = MediaPlayer()
-            musicService!!.mediaPlayer!!.reset()
-            musicService!!.mediaPlayer!!.setDataSource(musicListPA[songPosition].path)
-            musicService!!.mediaPlayer!!.prepare()
-            musicService!!.mediaPlayer!!.start()
-            isPlaying = true
-            binding.playPauseBtnPA.setImageResource(R.drawable.pause_icon)
 
-        }catch (e: Exception){
-            return
-        }
-    }
     private fun initializeLayout(){
         songPosition = intent.getIntExtra("index", 0)
         when(intent.getStringExtra("class")){
@@ -124,23 +111,7 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection{
         }
     }
 
-    private fun setSongPostion(increment: Boolean){
-        if(increment){
-            if(musicListPA.size -1 == songPosition){
-                songPosition = 0
-            }else{
-                ++songPosition
-            }
 
-        }else{
-            if(songPosition == 0){
-                songPosition = musicListPA.size - 1
-            }else{
-                --songPosition
-            }
-
-        }
-    }
 
     override fun onServiceConnected(
         name: ComponentName?,
@@ -149,7 +120,7 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection{
         var binder = service as MusicService.MyBinder
         musicService = binder.currentService()
         createMediaPlayer()
-        musicService!!.showNotification(R.drawable.pause_icon)
+
     }
 
     override fun onServiceDisconnected(name: ComponentName?) {

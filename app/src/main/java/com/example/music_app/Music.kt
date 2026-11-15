@@ -1,5 +1,8 @@
 package com.example.music_app
 
+import android.media.MediaMetadataRetriever
+import com.example.music_app.PlayerActivity.Companion.musicListPA
+import com.example.music_app.PlayerActivity.Companion.songPosition
 import java.util.concurrent.TimeUnit
 
 data class Music(
@@ -17,6 +20,30 @@ fun formatDuration(duration: Long): String{
     val seconds = TimeUnit.MILLISECONDS.toSeconds(duration) - TimeUnit.MINUTES.toSeconds(minutes)
 
     return String.format("%02d:%02d", minutes, seconds)
+}
+
+fun getImgArt(path: String): ByteArray? {
+    val retriever = MediaMetadataRetriever()
+    retriever.setDataSource(path)
+    return retriever.embeddedPicture
+}
+
+fun setSongPostion(increment: Boolean){
+    if(increment){
+        if(musicListPA.size -1 == songPosition){
+            songPosition = 0
+        }else{
+            ++songPosition
+        }
+
+    }else{
+        if(songPosition == 0){
+            songPosition = musicListPA.size - 1
+        }else{
+            --songPosition
+        }
+
+    }
 }
 
 
