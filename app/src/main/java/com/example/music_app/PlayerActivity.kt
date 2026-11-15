@@ -39,6 +39,7 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection , MediaPlayer.OnC
         bindService(intent , this , BIND_AUTO_CREATE)
         startService(intent)
         initializeLayout()
+        binding.backBtnPA.setOnClickListener { finish() }
         binding.playPauseBtnPA.setOnClickListener {
             if(isPlaying) pauseMusic()
             else playMusic()
