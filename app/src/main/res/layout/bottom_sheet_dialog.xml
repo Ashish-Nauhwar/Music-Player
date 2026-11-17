@@ -25,7 +25,7 @@
             android:text="@string/min_15"
             android:textSize="18sp"
             android:textColor="@color/black"
-            android:layout_gravity="center_vertical"/>
+            android:padding="8dp"/>
 
     </LinearLayout>
 
@@ -48,7 +48,7 @@
             android:text="@string/min_30"
             android:textSize="18sp"
             android:textColor="@color/black"
-            android:layout_gravity="center_vertical"/>
+            android:padding="8dp"/>
 
     </LinearLayout>
 
@@ -71,7 +71,7 @@
             android:text="@string/min_60"
             android:textSize="18sp"
             android:textColor="@color/black"
-            android:layout_gravity="center_vertical"/>
+            android:padding="8dp"/>
 
     </LinearLayout>
 

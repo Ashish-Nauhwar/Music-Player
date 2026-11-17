@@ -1,9 +1,11 @@
 package com.example.music_app
 
+import android.app.Service
 import android.media.MediaMetadataRetriever
 import com.example.music_app.PlayerActivity.Companion.musicListPA
 import com.example.music_app.PlayerActivity.Companion.songPosition
 import java.util.concurrent.TimeUnit
+import kotlin.system.exitProcess
 
 data class Music(
     val id: String,
@@ -45,6 +47,17 @@ fun setSongPostion(increment: Boolean){
             }
         }
     }
+}
+
+fun exitApplication(){
+    if(PlayerActivity.musicService != null){
+        PlayerActivity.musicService!!.stopForeground(Service.STOP_FOREGROUND_REMOVE)
+        PlayerActivity.musicService!!.mediaPlayer!!.release()
+        PlayerActivity.musicService = null}
+    exitProcess(1)
+
+
+
 }
 
 

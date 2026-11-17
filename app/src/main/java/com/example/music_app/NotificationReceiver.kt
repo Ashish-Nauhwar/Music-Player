@@ -1,6 +1,5 @@
 package com.example.music_app
 
-import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -9,7 +8,6 @@ import com.bumptech.glide.request.RequestOptions
 import com.example.music_app.PlayerActivity.Companion.binding
 import com.example.music_app.PlayerActivity.Companion.musicListPA
 import com.example.music_app.PlayerActivity.Companion.songPosition
-import kotlin.system.exitProcess
 
 class NotificationReceiver: BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
@@ -18,11 +16,7 @@ class NotificationReceiver: BroadcastReceiver() {
             ApplicationClass.PLAY -> if(PlayerActivity.isPlaying) pauseMusic() else playMusic()
             ApplicationClass.NEXT -> prevNextSong(increment = true, context = context!!)
             ApplicationClass.EXIT -> {
-                PlayerActivity.musicService!!.stopForeground(Service.STOP_FOREGROUND_REMOVE)
-                PlayerActivity.musicService!!.mediaPlayer!!.release()
-                PlayerActivity.musicService = null
-                exitProcess(1)
-
+               exitApplication()
 
             }
         }
