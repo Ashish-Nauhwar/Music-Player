@@ -39,11 +39,12 @@
             android:layout_weight="1"/>
 
         <ImageButton
+            android:id="@+id/favouriteBtnPA"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:src="@drawable/favorite_empty"
             android:background="@android:color/transparent"
-            android:layout_marginEnd="10dp"
+            android:layout_marginEnd="15dp"
             app:tint="@android:color/holo_red_light"
             android:contentDescription="@string/favourites_btn"/>
 

@@ -1,5 +1,6 @@
 package com.example.music_app
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.view.LayoutInflater
@@ -34,6 +35,8 @@ class MusicAdapter(private val context: Context, private var musicList: ArrayLis
         holder.root.setOnClickListener {
             when{
                 MainActivity.search -> sendIntent(ref = "MusicAdapterSearch", pos = position)
+                musicList[position].id == PlayerActivity.nowPlayingId ->
+                    sendIntent("NowPlaying", pos = PlayerActivity.songPosition)
                 else->sendIntent(ref= "MusicAdapter", pos =  position)
             }
 
@@ -45,6 +48,7 @@ class MusicAdapter(private val context: Context, private var musicList: ArrayLis
         return musicList.size
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     fun updateMusicList(searchList : ArrayList<Music>){
         musicList = ArrayList()
         musicList.addAll(searchList)

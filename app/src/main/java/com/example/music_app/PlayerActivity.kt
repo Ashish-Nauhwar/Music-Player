@@ -7,7 +7,6 @@ import android.content.ServiceConnection
 import android.graphics.Color
 import android.media.MediaPlayer
 import android.media.audiofx.AudioEffect
-import android.net.Uri
 import android.os.Bundle
 import android.os.IBinder
 import android.widget.LinearLayout
@@ -17,6 +16,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
 import com.example.music_app.databinding.ActivityPlayerBinding
@@ -36,6 +36,9 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection , MediaPlayer.OnC
         var min15 : Boolean = false
         var min30: Boolean = false
         var min60 : Boolean = false
+        var nowPlayingId: String = ""
+        var isFavourite: Boolean = false
+        var fIndex: Int = -1
 
     }
 
@@ -86,7 +89,7 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection , MediaPlayer.OnC
                 eqIntent.putExtra(AudioEffect.EXTRA_PACKAGE_NAME, baseContext.packageName)
                 eqIntent.putExtra(AudioEffect.EXTRA_CONTENT_TYPE, AudioEffect.CONTENT_TYPE_MUSIC)
                 startActivityForResult(eqIntent, 13)
-            } catch (e: Exception){
+            } catch (_: Exception){
                 Toast.makeText(this, "Equalizer Feature not Supported!!", Toast.LENGTH_SHORT).show()
 
             }
@@ -119,8 +122,20 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection , MediaPlayer.OnC
             val shareIntent = Intent()
             shareIntent.action = Intent.ACTION_SEND
             shareIntent.type = "audio/*"
-            shareIntent.putExtra(Intent.EXTRA_STREAM, Uri.parse(musicListPA[songPosition].path))
+            shareIntent.putExtra(Intent.EXTRA_STREAM, musicListPA[songPosition].path.toUri())
             startActivity(Intent.createChooser(shareIntent, "Sharing Music File!!"))
+        }
+        binding.favouriteBtnPA.setOnClickListener {
+            if(isFavourite){
+                isFavourite = false
+                binding.favouriteBtnPA.setImageResource(R.drawable.favorite_empty)
+                FavouriteActivity.favouriteSongs.removeAt(fIndex)
+            }else{
+                isFavourite = true
+                binding.favouriteBtnPA.setImageResource(R.drawable.favorite_icon)
+                FavouriteActivity.favouriteSongs.add(musicListPA[songPosition])
+
+            }
         }
 
     }
@@ -135,6 +150,8 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection , MediaPlayer.OnC
                 binding.tvSeekBarEnd.text = formatDuration(musicService!!.mediaPlayer!!.duration.toLong())
                 binding.seekBarPA.progress = musicService!!.mediaPlayer!!.currentPosition
                 binding.seekBarPA.max = musicService!!.mediaPlayer!!.duration
+                if (isPlaying) binding.playPauseBtnPA.setImageResource(R.drawable.pause_icon)
+                else binding.playPauseBtnPA.setImageResource(R.drawable.play_icon)
             }
             "MusicAdapterSearch"-> {
                 val intent = Intent(this , MusicService::class.java)
@@ -166,6 +183,7 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection , MediaPlayer.OnC
         }
     }
     private fun setLayout(){
+        fIndex = favouriteChecker(musicListPA[songPosition].id)
         Glide.with(this)
             .load(musicListPA[songPosition].artUri)
             .apply(RequestOptions().placeholder(R.drawable.amo_playstore))
@@ -175,6 +193,8 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection , MediaPlayer.OnC
         if(min15 || min30 || min60){
             binding.timerBtnPA.setColorFilter(ContextCompat.getColor(this, R.color.purple_500))
         }
+        if(isFavourite) binding.favouriteBtnPA.setImageResource(R.drawable.favorite_icon)
+        else binding.favouriteBtnPA.setImageResource(R.drawable.favorite_empty)
 
     }
 
@@ -192,9 +212,10 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection , MediaPlayer.OnC
             binding.tvSeekBarEnd.text = formatDuration(musicService!!.mediaPlayer!!.duration.toLong())
             binding.seekBarPA.progress = 0
             binding.seekBarPA.max = musicService!!.mediaPlayer!!.duration
-            musicService!!.mediaPlayer!!.setOnCompletionListener { this }
+            musicService!!.mediaPlayer!!.setOnCompletionListener(this)
+            nowPlayingId = musicListPA[songPosition].id
 
-        }catch (e: Exception){ return }
+        }catch (_: Exception){ return }
     }
     private fun playMusic(){
         binding.playPauseBtnPA.setImageResource(R.drawable.pause_icon)
@@ -249,7 +270,7 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection , MediaPlayer.OnC
         createMediaPlayer()
         try {
             setLayout()
-        }catch (e: Exception){
+        }catch (_: Exception){
             return
         }
     }
@@ -270,7 +291,7 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection , MediaPlayer.OnC
             binding.timerBtnPA.setColorFilter(ContextCompat.getColor(this, R.color.purple_500))
             min15 = true
             Thread {
-                Thread.sleep(15 * 60000)
+                Thread.sleep((15 * 60000).toLong())
                 if (min15) {
                     exitApplication()
                 }
@@ -284,7 +305,7 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection , MediaPlayer.OnC
             binding.timerBtnPA.setColorFilter(ContextCompat.getColor(this, R.color.purple_500))
             min30 = true
             Thread {
-                Thread.sleep(30 * 60000)
+                Thread.sleep((30 * 60000).toLong())
                 if (min30) {
                     exitApplication()
                 }
@@ -298,7 +319,7 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection , MediaPlayer.OnC
             binding.timerBtnPA.setColorFilter(ContextCompat.getColor(this, R.color.purple_500))
             min60 = true
             Thread {
-                Thread.sleep(60 * 60000)
+                Thread.sleep((60 * 60000).toLong())
                 if (min60) {
                     exitApplication()
                 }

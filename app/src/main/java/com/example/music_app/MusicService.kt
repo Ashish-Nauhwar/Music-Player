@@ -97,6 +97,8 @@ class MusicService: Service() {
             PlayerActivity.binding.tvSeekBarEnd.text = formatDuration(mediaPlayer!!.duration.toLong())
             PlayerActivity.binding.seekBarPA.progress = 0
             PlayerActivity.binding.seekBarPA.max = mediaPlayer!!.duration
+            PlayerActivity.nowPlayingId = musicListPA[songPosition].id
+
 
         }catch (_: Exception){
             return
