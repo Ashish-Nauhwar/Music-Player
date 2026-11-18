@@ -1,6 +1,8 @@
 package com.example.music_app
 
+import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.GridLayoutManager
@@ -27,6 +29,13 @@ class FavouriteActivity : AppCompatActivity() {
         binding.favouriteRV.layoutManager = GridLayoutManager(this@FavouriteActivity, 4)
         adapter = FavouriteAdapter(this@FavouriteActivity, favouriteSongs )
         binding.favouriteRV.adapter = adapter
+        if (favouriteSongs.size < 1) binding.shuffleBtnFA.visibility = View.INVISIBLE
+        binding.shuffleBtnFA.setOnClickListener {
+            val intent = Intent(this, PlayerActivity::class.java)
+            intent.putExtra("index" , 0)
+            intent.putExtra("class" , "MainActivity")
+            startActivity(intent)
+        }
 
     }
 }

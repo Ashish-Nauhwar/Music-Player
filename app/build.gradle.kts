@@ -46,7 +46,10 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
 
     //Glide for image loading
-    implementation("com.github.bumptech.glide:glide:4.12.0")
-    annotationProcessor("com.github.bumptech.glide:compiler:4.12.0")
-    implementation("androidx.media:media:1.3.1")
+    implementation(libs.glide)
+    annotationProcessor(libs.compiler)
+    //for notification
+    implementation(libs.androidx.media)
+    //for storing objects in shared prefrences
+    implementation(libs.gson)
 }

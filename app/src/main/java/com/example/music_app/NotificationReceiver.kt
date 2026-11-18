@@ -53,8 +53,10 @@ class NotificationReceiver: BroadcastReceiver() {
             .apply(RequestOptions().placeholder(R.drawable.amo_playstore))
             .into(NowPlaying.binding.songImgNP)
         NowPlaying.binding.songNameNP.text = PlayerActivity.musicListPA[PlayerActivity.songPosition].title
-
         playMusic()
+        PlayerActivity.fIndex = favouriteChecker(PlayerActivity.musicListPA[PlayerActivity.songPosition].id)
+        if (PlayerActivity.isFavourite) PlayerActivity.binding.favouriteBtnPA.setImageResource(R.drawable.favorite_icon)
+        else PlayerActivity.binding.favouriteBtnPA.setImageResource(R.drawable.favorite_empty)
 
     }
 
