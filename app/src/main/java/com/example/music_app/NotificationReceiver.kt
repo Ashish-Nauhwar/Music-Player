@@ -27,6 +27,8 @@ class NotificationReceiver: BroadcastReceiver() {
         PlayerActivity.musicService!!.mediaPlayer!!.start()
         PlayerActivity.musicService!!.showNotification(R.drawable.pause_icon)
         PlayerActivity.binding.playPauseBtnPA.setImageResource(R.drawable.pause_icon)
+        NowPlaying.binding.playPauseBtnNp.setIconResource(R.drawable.pause_icon)
+
     }
 
     private fun pauseMusic(){
@@ -34,6 +36,7 @@ class NotificationReceiver: BroadcastReceiver() {
         PlayerActivity.musicService!!.mediaPlayer!!.pause()
         PlayerActivity.musicService!!.showNotification(R.drawable.play_icon)
         PlayerActivity.binding.playPauseBtnPA.setImageResource(R.drawable.play_icon)
+        NowPlaying.binding.playPauseBtnNp.setIconResource(R.drawable.play_icon)
     }
 
 
@@ -44,7 +47,13 @@ class NotificationReceiver: BroadcastReceiver() {
             .load(musicListPA[songPosition].artUri)
             .apply(RequestOptions().placeholder(R.drawable.amo_playstore))
             .into(binding.songImgPA)
-        binding.songNamePA.text = musicListPA[songPosition].title
+        PlayerActivity.binding.songNamePA.text = PlayerActivity.musicListPA[songPosition].title
+        Glide.with(context)
+            .load(musicListPA[songPosition].artUri)
+            .apply(RequestOptions().placeholder(R.drawable.amo_playstore))
+            .into(NowPlaying.binding.songImgNP)
+        NowPlaying.binding.songNameNP.text = PlayerActivity.musicListPA[PlayerActivity.songPosition].title
+
         playMusic()
 
     }

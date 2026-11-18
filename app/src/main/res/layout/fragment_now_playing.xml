@@ -56,6 +56,9 @@
         android:gravity="center"
         android:layout_toStartOf="@id/playPauseBtnNp"
         android:layout_toEndOf="@id/songImgNP"
+        android:ellipsize="marquee"
+        android:marqueeRepeatLimit="marquee_forever"
+        android:singleLine="true"
         />
 
 

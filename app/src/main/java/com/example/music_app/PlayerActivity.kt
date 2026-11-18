@@ -46,9 +46,7 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection , MediaPlayer.OnC
         setTheme(R.style.coolPink)
         binding = ActivityPlayerBinding.inflate((layoutInflater))
         setContentView(binding.root)
-        val intent = Intent(this , MusicService::class.java)
-        bindService(intent , this , BIND_AUTO_CREATE)
-        startService(intent)
+
         initializeLayout()
         binding.backBtnPA.setOnClickListener { finish() }
         binding.playPauseBtnPA.setOnClickListener {
@@ -131,18 +129,34 @@ class PlayerActivity : AppCompatActivity() , ServiceConnection , MediaPlayer.OnC
     private fun initializeLayout(){
         songPosition = intent.getIntExtra("index", 0)
         when(intent.getStringExtra("class")){
+            "NowPlaying"-> {
+                setLayout()
+                binding.tvSeekBarStart.text = formatDuration(musicService!!.mediaPlayer!!.currentPosition.toLong())
+                binding.tvSeekBarEnd.text = formatDuration(musicService!!.mediaPlayer!!.duration.toLong())
+                binding.seekBarPA.progress = musicService!!.mediaPlayer!!.currentPosition
+                binding.seekBarPA.max = musicService!!.mediaPlayer!!.duration
+            }
             "MusicAdapterSearch"-> {
+                val intent = Intent(this , MusicService::class.java)
+                bindService(intent , this , BIND_AUTO_CREATE)
+                startService(intent)
                 musicListPA= ArrayList()
                 musicListPA.addAll(MainActivity.musicListSearch)
                 setLayout()
             }
             "MusicAdapter" -> {
+                val intent = Intent(this , MusicService::class.java)
+                bindService(intent , this , BIND_AUTO_CREATE)
+                startService(intent)
                 musicListPA = ArrayList()
                 musicListPA.addAll(MainActivity.MusicListMA)
                 setLayout()
 
             }
             "MainActivity"-> {
+                val intent = Intent(this , MusicService::class.java)
+                bindService(intent , this , BIND_AUTO_CREATE)
+                startService(intent)
                 musicListPA = ArrayList()
                 musicListPA.addAll(MainActivity.MusicListMA)
                 musicListPA.shuffle()
