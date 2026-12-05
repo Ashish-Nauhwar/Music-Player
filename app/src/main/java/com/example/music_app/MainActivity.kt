@@ -49,12 +49,17 @@ class MainActivity : AppCompatActivity() {
         setTheme(R.style.coolPinkNav)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+
         //for nav drawer
         toggle = ActionBarDrawerToggle(this, binding.root, binding.toolbar, R.string.open, R.string.close)
         binding.root.addDrawerListener(toggle)
         toggle.syncState()
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
+
+//1. Permission milne par music player ki screen initialize karna.
+//2. Previously saved favorite songs load karna.
         if(requestRuntimePermission()) {
             initializeLayout()
             //for retrieving favourites data using shared preferences
@@ -88,9 +93,15 @@ class MainActivity : AppCompatActivity() {
 
         binding.navView.setNavigationItemSelectedListener {
             when(it.itemId){
-                R.id.navFeedback -> Toast.makeText(baseContext, "Feedback", Toast.LENGTH_SHORT).show()
-                R.id.navSettings -> Toast.makeText(baseContext, "Settings", Toast.LENGTH_SHORT).show()
-                R.id.navAbout -> Toast.makeText(baseContext, "About", Toast.LENGTH_SHORT).show()
+                R.id.navFeedback ->
+                    Toast.makeText(baseContext, "Feedback", Toast.LENGTH_SHORT).show()
+                R.id.navSettings ->
+                    Toast.makeText(baseContext, "Settings", Toast.LENGTH_SHORT).show()
+                R.id.navAbout ->
+                    Toast.makeText(baseContext, "About", Toast.LENGTH_SHORT).show()
+
+//exiting the app with user permission
+
                 R.id.navExit -> {
                     val builder = MaterialAlertDialogBuilder(this)
                     builder.setTitle("Exit")
@@ -112,16 +123,19 @@ class MainActivity : AppCompatActivity() {
         }
 
     }
-    //for requesting permission
+    //checking for requesting permission
     private fun requestRuntimePermission(): Boolean {
         if(ActivityCompat.checkSelfPermission(this, android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
             != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, arrayOf(android.Manifest.permission.WRITE_EXTERNAL_STORAGE), 13)
+            //permission abhi available nhi hai to return false
             return false
         }
+        //agar permission already granted hai toh return true
         return true
     }
 
+    // user ke permission response ke baad android ye callback call krta hai.
     @RequiresApi(Build.VERSION_CODES.R)
     override fun onRequestPermissionsResult(
         requestCode: Int,
@@ -133,6 +147,7 @@ class MainActivity : AppCompatActivity() {
         if (requestCode == 13) {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 Toast.makeText(this, "Permission Granted", Toast.LENGTH_SHORT).show()
+                // Permission milne ke baad songs load karke screen ready karega.
                 initializeLayout()
             } else {
                 val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -153,8 +168,8 @@ class MainActivity : AppCompatActivity() {
         return super.onOptionsItemSelected(item)
     }
 
-
-    @RequiresApi(Build.VERSION_CODES.R)
+// ye fun app ki main screen par songs display karega.
+    @RequiresApi(Build.VERSION_CODES.R) //for android 11 or newer
     @SuppressLint("SetTextI18n")
     private fun initializeLayout(){
         search = false
@@ -169,15 +184,18 @@ class MainActivity : AppCompatActivity() {
 
     }
 
+    //ye fun phone ki audio files retrieve karta hai.
     private fun getAllAudio(): ArrayList<Music>{
         val tempList = ArrayList<Music>()
+        //SQL-style slection condition hai.
+        //IS_MUSIC != 0 ka mtlb hai sirf music files ko retrieve karo
         val selection = MediaStore.Audio.Media.IS_MUSIC + " != 0"
         val projection = arrayOf(
             MediaStore.Audio.Media._ID,
             TITLE,
             MediaStore.Audio.Media.ALBUM,
             MediaStore.Audio.Media.ARTIST,
-            MediaStore.Audio.Media.DURATION ,
+            MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.DATE_ADDED,
             MediaStore.Audio.Media.DATA,
             MediaStore.Audio.Media.ALBUM_ID)

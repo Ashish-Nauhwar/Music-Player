@@ -1,9 +1,15 @@
 package com.example.music_app
 
 import android.app.Service
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.media.MediaMetadataRetriever
+import androidx.appcompat.app.AlertDialog
 import com.example.music_app.PlayerActivity.Companion.musicListPA
 import com.example.music_app.PlayerActivity.Companion.songPosition
+import com.google.android.material.color.MaterialColors
+import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlin.system.exitProcess
 
@@ -17,13 +23,25 @@ data class Music(
     val artUri: String
 )
 
+class Playlist {
+    lateinit var name: String
+    lateinit var playlist: ArrayList<Music>
+    lateinit var createdBy: String
+    lateinit var createdOn: String
+}
+
+class MusicPlaylist {
+    var ref: ArrayList<Playlist> = ArrayList()
+}
+
 fun formatDuration(duration: Long): String{
     val minutes = TimeUnit.MILLISECONDS.toMinutes(duration)
     val seconds = TimeUnit.MILLISECONDS.toSeconds(duration) - TimeUnit.MINUTES.toSeconds(minutes)
-
     return String.format("%02d:%02d", minutes, seconds)
 }
 
+
+//ye function music file ke andar se album cover image nikalta h
 fun getImgArt(path: String): ByteArray? {
     val retriever = MediaMetadataRetriever()
     retriever.setDataSource(path)
@@ -33,7 +51,7 @@ fun getImgArt(path: String): ByteArray? {
 fun setSongPostion(increment: Boolean){
     if(!PlayerActivity.repeat){
         if(increment){
-            if(musicListPA.size -1 == songPosition){
+            if(musicListPA.size - 1 == songPosition){
                 songPosition = 0
             }else{
                 ++songPosition
@@ -49,15 +67,18 @@ fun setSongPostion(increment: Boolean){
     }
 }
 
-fun exitApplication(){
-    if(PlayerActivity.musicService != null){
+fun exitApplication() {
+    if (PlayerActivity.musicService != null) {
         PlayerActivity.musicService!!.stopForeground(Service.STOP_FOREGROUND_REMOVE)
         PlayerActivity.musicService!!.mediaPlayer!!.release()
-        PlayerActivity.musicService = null}
+        PlayerActivity.musicService = null
+    }
     exitProcess(1)
 
 }
 
+
+//Iss function ka kaam h current song favourite list m hai ya nhi
 fun favouriteChecker(id: String): Int{
     PlayerActivity.isFavourite = false
     FavouriteActivity.favouriteSongs.forEachIndexed { index, music ->
@@ -67,6 +88,43 @@ fun favouriteChecker(id: String): Int{
         }
     }
     return -1
+}
+
+fun checkPlaylist(playlist: ArrayList<Music>): ArrayList<Music> {
+    val indicesToRemove = mutableListOf<Int>()
+
+    playlist.forEachIndexed { index, music ->
+        if (!File(music.path).exists()) indicesToRemove.add(index)
+    }
+
+    indicesToRemove.sortDescending()
+    indicesToRemove.forEach { index -> playlist.removeAt(index) }
+    return playlist
+}
+
+fun setDialogBtnBackground(context: Context, dialog: AlertDialog) {
+    //setting button text
+    dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.setTextColor(
+        MaterialColors.getColor(context, R.attr.dialogTextColor, Color.WHITE)
+    )
+    dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)?.setTextColor(
+        MaterialColors.getColor(context, R.attr.dialogTextColor, Color.WHITE)
+    )
+
+    //setting button background
+    dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.setBackgroundColor(
+        MaterialColors.getColor(context, R.attr.dialogBtnBackground, Color.RED)
+    )
+    dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)?.setBackgroundColor(
+        MaterialColors.getColor(context, R.attr.dialogBtnBackground, Color.RED)
+    )
+}
+
+fun getMainColor(img: Bitmap): Int {
+    val newImg = Bitmap.createScaledBitmap(img, 1, 1, true)
+    val color = newImg.getPixel(0, 0)
+    newImg.recycle()
+    return color
 }
 
 
